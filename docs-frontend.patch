@@ -1,0 +1,467 @@
+diff --git a/.cursor/skills/embelezar/SKILL.md b/.cursor/skills/embelezar/SKILL.md
+new file mode 100644
+index 0000000..173ae1e
+--- /dev/null
++++ b/.cursor/skills/embelezar/SKILL.md
+@@ -0,0 +1,32 @@
++---
++name: embelezar
++description: >-
++  Aplica acabamento visual em telas que já funcionam: cor, raio, espaçamento,
++  hover, foco, sombra e tela estreita. Use só na tarefa visual, depois que o
++  roteiro de dados passou. Não use para ligar lista, filtro ou paginação.
++---
++
++# Acabamento
++
++A tela já grava e lê. Esta skill muda a aparência. Não muda o dado.
++
++1. Leia a régua visual do repositório antes de editar classe.
++2. Os dois temas permanecem. Contraste de texto e fundo vale nos dois.
++3. Uma cor de destaque. O neutro não vira arco-íris.
++4. Espaçamento sai de uma escala curta. O mesmo raio nos controles da tela.
++5. Hover, foco visível e desabilitado existem em botão, campo e card. O desabilitado não parece clicável.
++6. Sombra só em card e diálogo. O botão destrutivo se distingue do botão de salvar.
++7. Em tela estreita, grupos de ação empilham. Diálogo cabe na largura, com respiro.
++8. O diff não altera service, hook, query key nem schema. O check do repositório continua limpo. O roteiro funcional continua verdadeiro.
++
++Não aproveite o acabamento para criar toast, atualização otimista ou skeleton obrigatório.
++
++## Neste repositório
++
++A tarefa é a 7 de `docs/tasks.md`. A régua está em `docs/visual.md`. A consulta é a branch `referencia/visual` do repositório da turma: olhe o acabamento das cascas e não faça merge. Não existe service de caderno nessa branch.
++
++O neutro é o stone do `AppShell`. O tema escuro já é a classe `dark`. Nas tarefas 2 a 5 esta skill não roda.
++
++## Qualidade
++
++Se a régua do repositório for mais específica que esta skill, vale a régua. `npm run check` limpo antes de dizer que terminou.
+diff --git a/.cursor/skills/git-flow/SKILL.md b/.cursor/skills/git-flow/SKILL.md
+index 9f7b722..3818368 100644
+--- a/.cursor/skills/git-flow/SKILL.md
++++ b/.cursor/skills/git-flow/SKILL.md
+@@ -18,7 +18,7 @@ Abra a branch e pare. Não edite produto nesta skill.
+ 
+ ## Neste repositório
+ 
+-Uma branch é uma tarefa de `docs/tasks.md`. Exemplo: `ana/feat/notebooks-list`. A branch sai da `main` do repositório do aluno, depois que a tarefa anterior já está nessa `main`. O pull request abre nesse mesmo repositório. Se o destino sugerido for `Alexandremma/dfl-journal`, troque para o repositório do aluno. Os arquivos permitidos estão em "Nesta branch"; os de "Fora desta branch" não entram.
++Uma branch é uma tarefa de `docs/tasks.md`. Exemplo: `ana/feat/notebooks-list`. A branch sai da `main` do repositório do aluno, depois que a tarefa anterior já está nessa `main`. O pull request abre nesse mesmo repositório. Se o destino sugerido for `Alexandremma/dfl-journal`, troque para o repositório do aluno. Os arquivos permitidos estão em "Nesta branch"; os de "Fora desta branch" não entram. A branch `referencia/visual` do repositório da turma é só consulta. A tarefa de dados não nasce dela.
+ 
+ ## Qualidade
+ 
+diff --git a/.cursor/skills/review-diff/SKILL.md b/.cursor/skills/review-diff/SKILL.md
+index ca0d4cc..5f4b7ac 100644
+--- a/.cursor/skills/review-diff/SKILL.md
++++ b/.cursor/skills/review-diff/SKILL.md
+@@ -30,7 +30,7 @@ Ajuste antes do merge é só item da lista que falhou. Sugestão é o resto.
+ 
+ ## Neste repositório
+ 
+-O check é `npm run check`. A régua que os oito itens conferem está em `docs/qualidade.md`. Compare o diff com "Nesta branch" e "Fora desta branch" da tarefa atual em `docs/tasks.md`. Arquivo da tarefa seguinte é ajuste antes do merge.
++O check é `npm run check`. A régua que os oito itens conferem está em `docs/qualidade.md`. Compare o diff com "Nesta branch" e "Fora desta branch" da tarefa atual em `docs/tasks.md`. Arquivo da tarefa seguinte é ajuste antes do merge. Nas tarefas 2 a 5, redesenho de cor, raio ou sombra também é ajuste antes do merge. Na tarefa visual, mudança em service ou hook é ajuste antes do merge.
+ 
+ ## Qualidade
+ 
+diff --git a/.cursor/skills/wire-page/SKILL.md b/.cursor/skills/wire-page/SKILL.md
+index 2ce9563..ac0928d 100644
+--- a/.cursor/skills/wire-page/SKILL.md
++++ b/.cursor/skills/wire-page/SKILL.md
+@@ -12,13 +12,14 @@ description: >-
+ 2. A página importa o hook. Não importa service nem o client do banco.
+ 3. Links e `navigate` usam o arquivo de rotas do repositório. Número de página e tamanho de página vêm de consts, quando o plano pede lista paginada.
+ 4. Três estados, sempre:
+-   - `isPending` → indicador de carregamento
+-   - `isError` → mensagem e botão "Tentar de novo" que chama `refetch`
++   - primeira busca pendente → indicador de carregamento
++   - busca seguinte, com dado já na tela → a lista continua visível
++   - `isError` da leitura → mensagem e botão "Tentar de novo" que chama `refetch`
+    - lista vazia → empty state no idioma da interface
+-5. Empty de "ainda não existe nenhum" é diferente de empty de filtro ou busca sem resultado.
++5. Empty de "ainda não existe nenhum" oferece a ação de criar. Empty de filtro ou busca sem resultado não cria um item falso.
+ 6. Texto obrigatório passa por `trim`. O botão de criar fica desabilitado quando, sem espaços nas pontas, ele está vazio.
+-7. Antes de `mutate`, chame `reset()` no hook de mutation. Enquanto `isPending`, o botão mostra o texto de espera e fica desabilitado.
+-8. Apagar pede confirmação quando o plano pede. Cancelar não chama `mutate`.
++7. Criar abre o diálogo quando a tarefa pede. Apagar abre o diálogo de confirmação. Cancelar e Esc não chamam `mutate`. O erro da gravação fica no formulário ou no diálogo.
++8. Antes de `mutate`, chame `reset()` no hook de mutation. Enquanto `isPending`, o botão daquela ação mostra o texto de espera e fica desabilitado.
+ 9. Filtro, página e busca ficam na URL quando o plano pede. Mudar a busca volta para a página 1. Página ausente ou inválida mostra a página 1. Página além do fim mostra a última que ainda tem item. Apagar o último item de uma página maior que 1 volta para a página anterior.
+ 10. Texto da interface no idioma do produto. Identificadores em inglês.
+ 
+@@ -26,10 +27,11 @@ Não busque dado novo aqui. Se falta um GET ou uma mutation, pare e use a skill
+ 
+ ## Neste repositório
+ 
+-- Página ouro: `SettingsPage`. Componentes em `src/components/ui`. Rotas em `src/consts/routes.ts`. Tamanho da página em `src/consts/pagination.ts`.
+-- O botão de espera mostra "Salvando…".
+-- Filtro `favoritos=1` na home. `page` e `q` nas notas. Confirmação ao apagar caderno ou nota.
+-- Ligue só a página da tarefa atual em `docs/tasks.md`. Botão, filtro ou formulário de "Fora desta branch" não entra.
++- Página ouro: `SettingsPage`. Primitivos em `src/components/ui`. Componentes da tarefa em `src/components/caderno/`. Rotas em `src/consts/routes.ts`. Tamanho da página em `src/consts/pagination.ts`.
++- O botão de espera mostra "Salvando…" ou "Apagando…".
++- `FormDialog` cria caderno e nota. `ConfirmDialog` apaga os dois. Criar tarefa fica na nota. Renomear caderno fica no card.
++- Filtro `favoritos=1` na home. `page` e `q` nas notas.
++- Ligue só a página da tarefa atual em `docs/tasks.md`. Nas tarefas 2 a 5 não redesenhe cor, raio nem sombra.
+ 
+ ## Qualidade
+ 
+diff --git a/AGENTS.md b/AGENTS.md
+index 33f0e5e..5dd6ca5 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -114,6 +114,7 @@ e sugestões soltas.
+ | Entidade nova, fora do caderno | `plan-feature` (para no aceite), depois `schema-rls` |
+ | Caderno já aceito | uma fatia de `docs/tasks.md`: service, hook e página dessa fatia. Não reescreva o schema |
+ | Service, GET, mutation, página | `new-service`, `new-query-hook`, `new-mutation-hook`, `wire-page` |
++| Acabamento, depois do roteiro | `embelezar`, com `docs/visual.md`. Não muda service nem hook |
+ | Diff e PR | `review-diff`, `open-pr` |
+ | Erro de check ou do Supabase | `debug` |
+ | Trocar de chat | `handoff` |
+diff --git a/README.md b/README.md
+index de50b39..c76bec3 100644
+--- a/README.md
++++ b/README.md
+@@ -44,4 +44,4 @@ A chave `service_role` não entra no `.env` do Vite.
+ 
+ ## Para a turma
+ 
+-A ordem da entrega está em `docs/tasks.md`. Faça um fork, clone o seu fork e abra os pull requests nele. A primeira tarefa é conectar o seu projeto no Supabase. O resto segue uma fatia por branch: cada tarefa lista os arquivos, os passos e o que conferir. A régua está em `docs/qualidade.md`. O uso da IA está em `docs/usando-a-ia.md`. A entrega está pronta quando o roteiro da ficha passa, inclusive explicar o que acontece ao favoritar uma nota.
++A ordem da entrega está em `docs/tasks.md`. Faça um fork, clone o seu fork e abra os pull requests nele. A primeira tarefa é conectar o seu projeto no Supabase. O resto segue uma fatia por branch: cada tarefa lista os arquivos, os componentes, os estados e o que conferir. A última tarefa é o acabamento visual. A barra está na branch `referencia/visual` deste repositório: olhe, e não faça merge. A régua está em `docs/qualidade.md`. O uso da IA está em `docs/usando-a-ia.md`. A entrega está pronta quando o roteiro da ficha passa, inclusive explicar o que acontece ao favoritar uma nota.
+diff --git a/docs/ficha-tecnica.md b/docs/ficha-tecnica.md
+index 607a369..d00a41a 100644
+--- a/docs/ficha-tecnica.md
++++ b/docs/ficha-tecnica.md
+@@ -104,22 +104,22 @@ Ler e salvar nome e tema. Mostra carregando, erro com "Tentar de novo", erro da
+ 
+ ### Cadernos — `/`
+ 
+-Lista os cadernos da conta. Dá para criar, renomear, apagar, favoritar e abrir um caderno.
++Lista os cadernos da conta. Criar abre um diálogo. Renomear acontece no card. Apagar abre um diálogo de confirmação. Dá para favoritar e abrir um caderno.
+ 
+ O filtro "só favoritos" fica na URL (`?favoritos=1`), para o refresh manter o filtro. Sem o parâmetro, a lista mostra todos.
+ 
+ Estados:
+ 
+-- Carregando.
+-- Erro, com a mensagem e "Tentar de novo".
+-- Nenhum caderno ainda.
+-- Filtro de favoritos sem resultado, com texto próprio. Isso é diferente da lista vazia de quem nunca criou um caderno.
++- Carregando, na primeira busca. Uma atualização com a lista já na tela não substitui a página inteira.
++- Erro da leitura, com a mensagem e "Tentar de novo". O erro de gravar fica no diálogo ou no card.
++- Nenhum caderno ainda, com o botão de criar.
++- Filtro de favoritos sem resultado, com texto próprio e sem botão de criar. Isso é diferente da lista vazia de quem nunca criou um caderno.
+ 
+ A lista de cadernos não é paginada.
+ 
+ ### Notas do caderno — `/notebooks/:notebookId`
+ 
+-Lista as notas daquele caderno. Dá para criar, editar, apagar, favoritar e abrir uma nota. Mostra o título do caderno e um caminho de volta para `/`.
++Lista as notas daquele caderno. Criar abre o mesmo tipo de diálogo do caderno, com título obrigatório e texto opcional. Dá para editar, apagar com confirmação, favoritar e abrir uma nota. Mostra o título do caderno e um caminho de volta para `/`.
+ 
+ A página fica na URL (`?page=2`). Sem `page`, vale a página 1. `page` inválido volta para a página 1. Se a página pedida passou do fim, a tela mostra a última página que ainda tem nota.
+ 
+@@ -129,22 +129,22 @@ Se a pessoa apaga a última nota da página atual e essa página é maior que 1,
+ 
+ Estados:
+ 
+-- Carregando.
+-- Erro, com "Tentar de novo".
+-- Caderno sem nenhuma nota.
+-- Busca sem resultado, com texto próprio.
++- Carregando, na primeira busca. Trocar de página deixa a lista visível enquanto atualiza.
++- Erro da leitura, com "Tentar de novo". O erro de gravar fica no diálogo.
++- Caderno sem nenhuma nota, com o botão de criar.
++- Busca sem resultado, com texto próprio e sem criar uma nota falsa.
+ - Caderno que não existe ou não é da conta: mensagem clara, sem lista, com volta para `/`.
+ 
+ ### Nota — `/notebooks/:notebookId/notes/:noteId`
+ 
+-Mostra título, texto e as tarefas daquela nota. Dá para editar título e texto, favoritar, apagar a nota e criar ou marcar tarefa. Caminho de volta para a lista do caderno.
++Mostra título, texto e as tarefas daquela nota. Dá para editar título e texto, favoritar, apagar a nota com confirmação e criar ou marcar tarefa. Criar tarefa é um campo na própria nota. A nota e as tarefas carregam separadas. Caminho de volta para a lista do caderno.
+ 
+ Estados:
+ 
+-- Carregando.
+-- Erro, com "Tentar de novo".
+-- Nenhuma tarefa ainda.
+-- Nota que não existe, não é da conta, ou não pertence àquele caderno: mensagem clara e volta para a lista do caderno.
++- Carregando da nota e carregando das tarefas, cada um no seu lugar.
++- Erro da nota e erro das tarefas, cada um com "Tentar de novo".
++- Nenhuma tarefa ainda, com o campo de criar.
++- Nota que não existe, não é da conta, ou não pertence àquele caderno: mensagem clara, sem checklist, e volta para a lista do caderno.
+ 
+ ## Tabelas
+ 
+@@ -233,7 +233,7 @@ A quantidade no card vem na mesma query dos cadernos, pelo relacionamento `notes
+ - Editar ou apagar uma tarefa já criada. Dá para criar e marcar.
+ - Filtrar notas favoritas. O filtro "só favoritos" é da lista de cadernos.
+ - Foto de avatar, mais de um idioma, login social.
+-- Update otimista, tipos gerados pelo CLI do Supabase, edge functions.
++- Update otimista, toast, skeleton obrigatório, tipos gerados pelo CLI do Supabase, edge functions.
+ 
+ ## Como verificar
+ 
+diff --git a/docs/plans/caderno.md b/docs/plans/caderno.md
+index 31b5de1..346bed6 100644
+--- a/docs/plans/caderno.md
++++ b/docs/plans/caderno.md
+@@ -85,4 +85,15 @@ O GET de notas usa `count: 'exact'`, `order` por `updated_at` descendente e `ran
+ - Editar ou apagar o título de uma tarefa.
+ - Filtrar notas favoritas.
+ 
+-Aceito. Schema pronto no starter. A entrega do aluno é service, hook e página.
++## Componentes
++
++A página monta a tela com componentes em `src/components/caderno/`. O componente não importa service.
++
++- `NotebookCard`, `FavoriteButton`, `FormDialog` na lista de cadernos. `FormDialog` volta na lista de notas.
++- `ConfirmDialog` ao apagar caderno e ao apagar nota.
++- `NoteCard`, `SearchField`, `Pagination` na lista de notas.
++- `TaskItem` na nota. Criar tarefa não usa diálogo.
++
++Carregando, erro e vazio estão na ficha, na seção da tela. Cor e sombra ficam na tarefa visual de `docs/tasks.md`.
++
++Aceito. Schema pronto no starter. A entrega do aluno é service, hook, componente e página.
+diff --git a/docs/qualidade.md b/docs/qualidade.md
+index 6a56c7a..f76458e 100644
+--- a/docs/qualidade.md
++++ b/docs/qualidade.md
+@@ -67,10 +67,16 @@ para o fellow preencher isto à mão.
+ - Importa hook. Não importa service nem `@/lib/supabase`.
+ - Path vem de `src/consts/routes.ts`.
+ - Trata `isPending`, `isError` com "Tentar de novo" (`refetch`) e empty quando a lista vem vazia.
++- A primeira busca pendente usa o spinner. Com dado já na tela, uma nova busca não apaga a lista.
+ - Texto da interface em português.
+ - Título de caderno, nota e tarefa é obrigatório depois do `trim`. O botão de criar fica desabilitado quando o título, sem espaços nas pontas, está vazio.
+-- Antes de `mutate`, a página chama `reset()` no hook de mutation. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
+-- Apagar caderno ou nota pede confirmação antes do `mutate`. Cancelar não chama o service.
++- Criar caderno e criar nota usam `FormDialog`. Apagar caderno e apagar nota usam `ConfirmDialog`. Criar tarefa fica na nota. Renomear caderno fica no card.
++- Cancelar e Esc fecham o diálogo sem `mutate`. O foco volta ao botão que abriu.
++- Antes de `mutate`, a página chama `reset()` no hook de mutation. Enquanto `isPending`, o botão daquela ação mostra "Salvando…" ou "Apagando…" e fica desabilitado.
++- O erro da leitura troca a lista pelo estado de erro. O erro da gravação fica no formulário ou no diálogo.
++- O vazio sem item oferece criar. O vazio de filtro ou busca não cria um item falso.
++- Nota e tarefas têm carregamento e erro separados.
++- Nas tarefas 2 a 5 o diff não redesenha cor, raio nem sombra. Isso é a tarefa 7, com `docs/visual.md`.
+ - Filtro "só favoritos" na URL (`favoritos=1`). Página e busca das notas na URL (`page`, `q`). Mudar a busca volta para a página 1.
+ - `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota.
+ - Apagar a última nota da página atual, se ela for maior que 1, volta para a página anterior.
+diff --git a/docs/tasks.md b/docs/tasks.md
+index f8381b8..7672fc3 100644
+--- a/docs/tasks.md
++++ b/docs/tasks.md
+@@ -8,6 +8,12 @@ O comportamento de cada tela está em `docs/ficha-tecnica.md`. A régua está em
+ 
+ Não reescreva `supabase/schema.sql`, `profiles` nem o trigger de signup. Não junte duas tarefas no mesmo pull request. O diff mostra os arquivos de "Nesta branch" e não mostra os de "Fora desta branch".
+ 
++Toda leitura tem carregando, erro e vazio. A primeira busca usa o `Spinner`. Quando a tela já tem dado, uma atualização não troca a página inteira por esse spinner. O erro da leitura traz "Tentar de novo". O erro de gravar fica no formulário ou no diálogo. O botão clicado é que mostra "Salvando…" ou "Apagando…".
++
++Criar caderno e criar nota abrem `FormDialog`. Apagar caderno e apagar nota abrem `ConfirmDialog`. Criar tarefa fica na nota. Renomear caderno fica no card. Cancelar e Esc fecham sem chamar o service, e o foco volta ao botão que abriu.
++
++A cor, o raio, a sombra e o hover ficam na tarefa 7. Nas tarefas 2 a 5 o diff não redesenha a tela. A branch `referencia/visual`, neste repositório da turma, mostra o acabamento das cascas. Ela não entra na `main` e não traz service de caderno, nota ou tarefa. A tarefa de dados nasce da sua `main`, não dessa branch.
++
+ ## 1. O seu repositório e o Supabase
+ 
+ Esta tarefa não vira commit de código. O `.env` fica na sua máquina.
+@@ -55,11 +61,12 @@ Branch: `<usuario>/feat/notebooks-list`, a partir da sua `main`.
+ - `src/services/notebooks.service.ts`, exportado em `src/services/index.ts`
+ - `queryKeys.notebooks` em `src/lib/queryKeys.ts`
+ - `useGetNotebooks`, `useCreateNotebook`, `useToggleNotebookFavorite`, exportados em `src/hooks/index.ts`
+-- `NotebooksPage`
++- `NotebookCard`, `FavoriteButton` e `FormDialog` em `src/components/caderno/`
++- `NotebooksPage`, reutilizando `EmptyState`, `ErrorState` e `Spinner`
+ 
+ ### Fora desta branch
+ 
+-Renomear, apagar, nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/types/task.ts`, `src/services/notes.service.ts` ou `src/services/tasks.service.ts`.
++Renomear, apagar e `ConfirmDialog`. Nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/types/task.ts`, `src/services/notes.service.ts` ou `src/services/tasks.service.ts`.
+ 
+ ### Passos
+ 
+@@ -67,11 +74,19 @@ Renomear, apagar, nota e tarefa. Nenhum arquivo em `src/types/note.ts`, `src/typ
+ 2. No service, `getNotebooks`, `createNotebook` e `setNotebookFavorite`. O GET pede as colunas pelo nome e `notes(count)` na mesma query, ordena `updated_at` descendente e filtra `is_favorite` quando a tela pede só favoritos. O insert manda `user_id` de `currentUserId()`. O título passa por `trim`; vazio vira `throw`. O service não envia `updated_at`. Erro do Supabase vira `throw new Error(...)`.
+ 3. A key é `queryKeys.notebooks.list(favoritesOnly)`, no formato `['notebooks', { favoritesOnly }]`.
+ 4. `useGetNotebooks` usa `enabled` com a sessão, como o perfil. Criar e favoritar chamam o service e invalidam o prefixo `['notebooks']`.
+-5. A página importa os hooks. Não importa service nem o client. O título vazio deixa o botão desabilitado. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado. O filtro fica na URL (`?favoritos=1`). Lista vazia e filtro sem resultado têm textos diferentes. Há carregando e erro com "Tentar de novo".
++5. A página importa os hooks. Não importa service nem o client. "Novo caderno" abre `FormDialog`. O título vazio deixa o botão desabilitado e mostra "Informe o título." Cancelar e Esc fecham sem service. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão do diálogo mostra "Salvando…" e fica desabilitado. O erro da gravação fica no diálogo. O filtro fica na URL (`?favoritos=1`).
++
++### Checklist da tela
++
++- A primeira busca mostra o `Spinner`. Uma atualização com a lista já na tela não substitui a página inteira.
++- Erro da leitura: mensagem e "Tentar de novo".
++- Vazio sem caderno oferece "Novo caderno". Vazio do filtro tem outro texto e não oferece criar um caderno falso.
++- O card mostra título, quantidade de notas e data. O favorito mostra "Salvando…" só naquele card. O card abre o caderno.
++- O diálogo não muda `favoritos` na URL.
+ 
+ ### Conferir
+ 
+-- Criar um caderno grava e o card aparece com quantidade 0.
++- Criar um caderno grava, o diálogo fecha e o card aparece com quantidade 0.
+ - Favoritar e desfavoritar sobrevivem ao refresh.
+ - `?favoritos=1` mostra só os favoritos e continua depois do refresh.
+ - Lista vazia e filtro sem resultado têm textos diferentes.
+@@ -88,18 +103,25 @@ Branch: `<usuario>/feat/notebooks-edit`, a partir da sua `main`, depois que a ta
+ 
+ - `updateNotebook` e `deleteNotebook` em `src/services/notebooks.service.ts`
+ - `useUpdateNotebook` e `useDeleteNotebook`
++- `ConfirmDialog` em `src/components/caderno/`
+ - o uso desses hooks em `NotebooksPage`
+ 
+ ### Fora desta branch
+ 
+-Nota, tarefa e qualquer key nova. A invalidação continua no prefixo `['notebooks']`.
++Nota, tarefa e qualquer key nova. A invalidação continua no prefixo `['notebooks']`. Não crie um segundo diálogo de formulário.
+ 
+ ### Passos
+ 
+ 1. `updateNotebook` faz `trim` no título, recusa título vazio e não envia `updated_at`.
+ 2. `deleteNotebook` apaga a linha do caderno. As notas saem pelo cascade do schema.
+ 3. Os dois hooks invalidam o prefixo `['notebooks']`.
+-4. Na página, renomear grava o título sem espaços nas pontas. Apagar pede confirmação. Cancelar não chama o service. `reset()` roda antes de cada `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" ou "Apagando…" e fica desabilitado.
++4. Renomear acontece no card e grava o título sem espaços nas pontas. Apagar abre `ConfirmDialog`. O botão de confirmar tem cara de ação destrutiva. Cancelar e Esc não chamam o service. `reset()` roda antes de cada `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" ou "Apagando…" e fica desabilitado. O erro fica no card ou no diálogo, não no lugar da lista.
++
++### Checklist da tela
++
++- Renomear recusa título vazio antes de chamar o service.
++- Confirmar apaga. Cancelar deixa o card no lugar.
++- O foco volta ao card quando o diálogo fecha.
+ 
+ ### Conferir
+ 
+@@ -121,11 +143,12 @@ Branch: `<usuario>/feat/notes-list`, a partir da sua `main`, depois que a tarefa
+ - `src/services/notes.service.ts`, exportado no barrel
+ - `queryKeys.notes.byNotebook(notebookId, page, query)` e `queryKeys.notes.byId(id)`
+ - `useGetNotes`, `useCreateNote`, `useUpdateNote`, `useDeleteNote`, `useToggleNoteFavorite`
+-- `NotebookNotesPage`
++- `NoteCard`, `SearchField` e `Pagination` em `src/components/caderno/`
++- `NotebookNotesPage`, reutilizando `FormDialog`, `ConfirmDialog`, `FavoriteButton`, `EmptyState`, `ErrorState` e `Spinner`
+ 
+ ### Fora desta branch
+ 
+-Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `useGetTasks`, `useCreateTask` ou `useToggleTask`. A nota aberta continua casca.
++Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `useGetTasks`, `useCreateTask` ou `useToggleTask`. A nota aberta continua casca. Não crie um segundo `FormDialog`.
+ 
+ ### Passos
+ 
+@@ -133,7 +156,14 @@ Tarefa. Nenhum arquivo `src/types/task.ts`, `src/services/tasks.service.ts`, `us
+ 2. No service: listar, criar, editar, apagar e favoritar. O GET pede `count: 'exact'`, ordena `updated_at` descendente e usa `range` com `pageSize`. A busca é `ilike` no título, só quando o texto, sem espaços nas pontas, não é vazio. O insert manda `notebook_id` e `user_id` de `currentUserId()`. Título passa por `trim`; vazio vira `throw`. O texto da nota pode ir vazio. O service não envia `updated_at`.
+ 3. As keys seguem a ficha: `['notes', { notebookId, page, query }]` e `['notes', id]`. Sem busca, `query` é `''`. Sem `page` na URL, a página é `1`.
+ 4. `useGetNotes` usa `enabled: Boolean(notebookId)`. Criar ou apagar invalida `['notes', { notebookId }]` e também `['notebooks']`, porque a quantidade do card muda. Editar invalida as notas daquele caderno e `queryKeys.notes.byId(id)`. Favoritar invalida as notas daquele caderno e `queryKeys.notes.byId(id)`, e não invalida cadernos.
+-5. A página lê `page` e `q` da URL. Mudar a busca volta para a página 1. `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota. Apagar a última nota de uma página maior que 1 volta para a página anterior, com confirmação. Cancelar não chama o service. Caderno sem nota e busca sem resultado têm textos diferentes. Caderno que não existe ou não é da conta mostra mensagem e volta para `/`. São 5 notas por página, com anterior, próxima e "página 2 de N". Na ponta, o botão sem destino fica desabilitado. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
++5. A página lê `page` e `q` da URL. "Nova nota" abre o mesmo `FormDialog`, com título obrigatório e texto opcional. Mudar a busca volta para a página 1. `page` ausente ou inválido mostra a página 1. Página além do fim mostra a última que ainda tem nota. Apagar usa `ConfirmDialog`. Apagar a última nota de uma página maior que 1 volta para a página anterior. Cancelar não chama o service. Caderno sem nota oferece criar. Busca sem resultado tem outro texto e não oferece uma nota falsa. Caderno que não existe ou não é da conta mostra mensagem, sem lista, e volta para `/`. São 5 notas por página, com anterior, próxima e "página 2 de N". Na ponta, o botão sem destino fica desabilitado. Trocar de página não apaga a lista. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
++
++### Checklist da tela
++
++- A primeira busca mostra o `Spinner`. A página seguinte deixa a lista visível enquanto atualiza.
++- Erro da leitura: mensagem e "Tentar de novo".
++- O card mostra título, trecho do texto, favorito e data, e abre a nota.
++- O diálogo de criar não muda `page` nem `q`.
+ 
+ ### Conferir
+ 
+@@ -159,11 +189,12 @@ Branch: `<usuario>/feat/note-tasks`, a partir da sua `main`, depois que a tarefa
+ - `src/services/tasks.service.ts`, exportado no barrel
+ - `queryKeys.tasks.byNote(noteId)`
+ - `useGetNote`, `useGetTasks`, `useCreateTask`, `useToggleTask`
+-- `NotePage`, reusando `useUpdateNote`, `useDeleteNote` e `useToggleNoteFavorite`
++- `TaskItem` em `src/components/caderno/`
++- `NotePage`, reusando `useUpdateNote`, `useDeleteNote`, `useToggleNoteFavorite`, `ConfirmDialog` e `FavoriteButton`
+ 
+ ### Fora desta branch
+ 
+-Um segundo service de nota. Editar ou apagar o título de uma tarefa. Favorito em tarefa. Paginação da checklist.
++Um segundo service de nota. Um diálogo para criar tarefa. Editar ou apagar o título de uma tarefa. Favorito em tarefa. Paginação da checklist.
+ 
+ ### Passos
+ 
+@@ -171,7 +202,13 @@ Um segundo service de nota. Editar ou apagar o título de uma tarefa. Favorito e
+ 2. No service de tarefa: listar, criar e marcar. O GET ordena `created_at` ascendente, `order('created_at', { ascending: true })`. O insert manda `note_id` e `user_id` de `currentUserId()`. Título passa por `trim`; vazio vira `throw`.
+ 3. A key é `queryKeys.tasks.byNote(noteId)`, no formato `['tasks', { noteId }]`.
+ 4. `useGetNote` usa `enabled: Boolean(notebookId)` e o id da nota. `useGetTasks` usa `enabled: Boolean(noteId)`. Criar ou marcar tarefa invalida `queryKeys.tasks.byNote(noteId)`.
+-5. A página reusa os hooks de editar, apagar e favoritar nota. Favoritar a nota invalida a nota e a lista do caderno, e não invalida `['notebooks']`. Apagar a nota pede confirmação, volta para a lista do caderno e leva as tarefas pelo cascade. Nota que não existe, não é da conta, ou não pertence àquele caderno mostra mensagem e volta para a lista do caderno. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
++5. A página reusa os hooks de editar, apagar e favoritar nota. A nota e as tarefas carregam separadas: o carregando e o erro de uma não escondem a outra. Criar tarefa é um campo na própria nota, não um diálogo. Favoritar a nota invalida a nota e a lista do caderno, e não invalida `['notebooks']`. Apagar a nota abre `ConfirmDialog`, volta para a lista do caderno e leva as tarefas pelo cascade. Nota que não existe, não é da conta, ou não pertence àquele caderno mostra mensagem, sem checklist, e volta para a lista do caderno. `reset()` roda antes do `mutate`. Enquanto `isPending`, o botão mostra "Salvando…" e fica desabilitado.
++
++### Checklist da tela
++
++- Vazio de tarefas oferece o campo de criar. Isso é diferente da nota que não foi encontrada.
++- Marcar como feita mostra a espera só naquela tarefa.
++- O erro de gravar a nota fica no formulário da nota. O erro de gravar a tarefa fica no campo da tarefa.
+ 
+ ### Conferir
+ 
+@@ -198,3 +235,33 @@ Pronto quando todos estes pontos são verdadeiros:
+ - A outra conta vê a lista de cadernos vazia.
+ - O tema de Ajustes continua depois do refresh.
+ - Você explica, em voz alta, o caminho de favoritar uma nota: quais query keys são invalidadas e por que a outra conta não vê essa linha.
++
++## 7. Acabamento visual
++
++Peça: "Aplica o acabamento visual do caderno, nos dois temas, sem mudar dado, hook ou service."
++
++Branch: `<usuario>/feat/visual`, a partir da sua `main`, depois que a tarefa 6 passou.
++
++Olhe a branch `referencia/visual` do repositório da turma. Ela é a barra. Não faça merge dela e não copie um service: lá não existe service de caderno, nota ou tarefa.
++
++### Nesta branch
++
++- `className` das telas e dos componentes já criados
++- o que `docs/visual.md` e a skill `embelezar` pedem
++
++### Fora desta branch
++
++Service, hook, query key, schema, regra de filtro, de página e de diálogo. Toast, atualização otimista e skeleton obrigatório.
++
++### Passos
++
++1. Os dois temas continuam legíveis. Uma cor de destaque. Espaçamento em escala. O mesmo raio nos controles.
++2. Hover, foco e desabilitado são visíveis. Sombra só em card e diálogo. O botão de apagar continua com cara de ação destrutiva.
++3. Em tela estreita, o formulário e as ações do card empilham. O diálogo ocupa a largura com respiro.
++4. `npm run check` limpo. O roteiro da tarefa 6 continua verdadeiro.
++
++### Conferir
++
++- Criar, filtrar, paginar, buscar, favoritar e apagar funcionam como antes.
++- Claro e escuro passam pelo mesmo fluxo.
++- O diff não altera `src/services/`, `src/hooks/` nem `supabase/`.
+diff --git a/docs/usando-a-ia.md b/docs/usando-a-ia.md
+index a5b0253..2b784d3 100644
+--- a/docs/usando-a-ia.md
++++ b/docs/usando-a-ia.md
+@@ -21,8 +21,10 @@ Liga a lista de cadernos, com criar, favoritar, filtro de favoritos e a quantida
+ O plano do caderno já está aceito em `docs/plans/caderno.md`. A IA implementa
+ os "Passos" da tarefa pedida: service, hook e página. Não reescreve o schema.
+ Não traz o que está em "Fora desta branch". Notas e tarefas ficam para o
+-pedido delas. Uma mudança de coluna, rota ou escopo faz a IA regravar o plano
+-e esperar de novo.
++pedido delas. Nas tarefas 2 a 5 a IA não redesenha cor, raio nem sombra. O
++acabamento é a tarefa 7, com a skill `embelezar` e `docs/visual.md`. A branch
++`referencia/visual` do repositório da turma é só consulta. Uma mudança de
++coluna, rota ou escopo faz a IA regravar o plano e esperar de novo.
+ 
+ ```txt
+ O empty state da lista está sem texto.
+diff --git a/docs/visual.md b/docs/visual.md
+new file mode 100644
+index 0000000..d7df638
+--- /dev/null
++++ b/docs/visual.md
+@@ -0,0 +1,23 @@
++# Visual
++
++Régua da tarefa 7 de `docs/tasks.md`. A skill é `embelezar`. A imagem da barra é a branch `referencia/visual` do repositório da turma. Ela não entra na `main`.
++
++Nas tarefas 2 a 5 o diff não mexe em cor, raio, sombra nem hover. O dado, o hook e o service não mudam na tarefa visual.
++
++## Piso
++
++- Os dois temas ficam legíveis. Texto e fundo não usam a mesma família de cor.
++- Uma cor de destaque. O neutro continua o stone do `AppShell`.
++- Espaçamento em escala: 4, 8, 12, 16, 24 e 32.
++- O mesmo raio nos campos, botões, cards e diálogos.
++- Hover, foco e desabilitado são visíveis no teclado e no ponteiro. O desabilitado não parece clicável.
++- Sombra só em card e diálogo.
++- O botão de apagar tem cara de ação destrutiva. O de criar e o de salvar não.
++- Em tela estreita, o formulário e as ações do card empilham. O diálogo ocupa a largura com respiro e não sai da tela.
++- Tailwind, que o projeto já usa. Sem framework novo e sem fonte que precise de rede para a tela abrir.
++
++## Fora
++
++- Toast, atualização otimista e skeleton obrigatório.
++- Mudança de query key, filtro, página, diálogo ou schema.
++- Copiar a branch `referencia/visual` por cima da `main`. Ela é consulta.
