@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  advanceLessonProgress,
-  getLessonProgress,
-  getLessonProgressData,
-} from '@/services/lessons.service';
+import { advanceLessonProgress, getLessonProgress } from '@/services/lessons.service';
 
 // O service fala com o Supabase; aqui o client é trocado por um fake para o teste
 // não depender de rede nem mexer no banco compartilhado da turma.
@@ -20,10 +16,6 @@ function fakeQuery(result: QueryResult) {
     eq: vi.fn(() => query),
     update: vi.fn(() => query),
     maybeSingle: vi.fn(() => Promise.resolve(result)),
-    then: (
-      onFulfilled: (value: QueryResult) => unknown,
-      onRejected?: (reason: unknown) => unknown,
-    ) => Promise.resolve(result).then(onFulfilled, onRejected),
   };
   return query;
 }
@@ -64,17 +56,6 @@ describe('lesson progress service', () => {
       totalActivities: 17,
       percent: 29,
     });
-  });
-
-  it('lists all progress without calculating the percent', async () => {
-    fromMock.mockReturnValueOnce(
-      fakeQuery({ data: [progressRow(5), { ...progressRow(3, 10), lesson_id: 'lesson-2' }], error: null }),
-    );
-
-    await expect(getLessonProgressData()).resolves.toEqual([
-      { lessonId: 'lesson-1', completedActivities: 5, totalActivities: 17, percent: null },
-      { lessonId: 'lesson-2', completedActivities: 3, totalActivities: 10, percent: null },
-    ]);
   });
 
   it('fails clearly when progress is already complete', async () => {

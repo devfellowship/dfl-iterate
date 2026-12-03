@@ -49,23 +49,16 @@ type LessonProgressRow = {
   total_activities: number;
 };
 
-function calculatePercent(completed: number, total: number): number {
-  return Math.round((completed / total) * 100);
-}
-
-function mapRowToLessonProgress(
-  row: LessonProgressRow,
-  percent: number | null,
-): LessonProgress {
+function mapRowToLessonProgress(row: LessonProgressRow): LessonProgress {
   return {
     lessonId: row.lesson_id,
     completedActivities: row.completed_activities,
     totalActivities: row.total_activities,
-    percent,
+    percent: Math.round((row.completed_activities / row.total_activities) * 100),
   };
 }
 
-async function fetchLessonProgressRow(lessonId: string): Promise<LessonProgressRow> {
+export async function getLessonProgress(lessonId: string): Promise<LessonProgress> {
   const { data, error } = await supabase
     .from('lesson_progress')
     .select(LESSON_PROGRESS_COLUMNS)
@@ -81,40 +74,14 @@ async function fetchLessonProgressRow(lessonId: string): Promise<LessonProgressR
     throw new Error(`Lesson progress not found: ${lessonId}`);
   }
 
-  return data;
-}
-
-export async function getLessonProgressData(): Promise<LessonProgress[]> {
-  const { data, error } = await supabase
-    .from('lesson_progress')
-    .select(LESSON_PROGRESS_COLUMNS)
-    .eq('user_id', DEMO_USER_ID);
-
-  if (error) {
-    throw new Error(`Failed to load lessons progress: ${error.message}`);
-  }
-
-  if (!data) {
-    throw new Error('Progress not found');
-  }
-
-  return data.map((row) => mapRowToLessonProgress(row, null));
-}
-
-export async function getLessonProgress(lessonId: string): Promise<LessonProgress> {
-  const row = await fetchLessonProgressRow(lessonId);
-
-  return mapRowToLessonProgress(
-    row,
-    calculatePercent(row.completed_activities, row.total_activities),
-  );
+  return mapRowToLessonProgress(data);
 }
 
 /** Advances one activity; throws when the lesson is already complete. */
 export async function advanceLessonProgress(lessonId: string): Promise<LessonProgress> {
-  const current = await fetchLessonProgressRow(lessonId);
+  const current = await getLessonProgress(lessonId);
 
-  if (current.completed_activities >= current.total_activities) {
+  if (current.completedActivities >= current.totalActivities) {
     throw new Error('Lesson progress is already complete');
   }
 
@@ -122,10 +89,10 @@ export async function advanceLessonProgress(lessonId: string): Promise<LessonPro
   // (ou dois fellows no banco compartilhado) avançam a mesma lição ao mesmo tempo.
   const { data, error } = await supabase
     .from('lesson_progress')
-    .update({ completed_activities: current.completed_activities + 1 })
+    .update({ completed_activities: current.completedActivities + 1 })
     .eq('user_id', DEMO_USER_ID)
     .eq('lesson_id', lessonId)
-    .eq('completed_activities', current.completed_activities)
+    .eq('completed_activities', current.completedActivities)
     .select(LESSON_PROGRESS_COLUMNS)
     .maybeSingle();
 
@@ -138,8 +105,5 @@ export async function advanceLessonProgress(lessonId: string): Promise<LessonPro
     throw new Error(`Lesson progress was not updated: ${lessonId}`);
   }
 
-  return mapRowToLessonProgress(
-    data,
-    calculatePercent(data.completed_activities, data.total_activities),
-  );
+  return mapRowToLessonProgress(data);
 }
