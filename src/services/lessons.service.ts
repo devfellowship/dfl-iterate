@@ -1,16 +1,13 @@
+import { supabase } from '@/lib/supabase';
 import { lessonsData } from '@/test-utils/lessons.dummy';
-import {
-  getLessonsProgressData,
-  setLessonsProgressData,
-} from '@/test-utils/lesson-progress.dummy';
 import type { LessonProgress } from '@/types/LessonProgress';
 import type { Lesson } from '@/types';
 
 /**
  * Camada de dados das lições.
  *
- * Hoje: lê do dummy local com latência simulada.
- * Amanhã: vira `fetch` para os endpoints definidos em `src/api/contracts.ts`.
+ * Lições: ainda leem do dummy local com latência simulada.
+ * Progresso das lições: Supabase (tabela `lesson_progress`).
  *
  * Regras desta camada (padrão do projeto):
  * - Funções assíncronas (`async`), sempre retornam Promise.
@@ -38,54 +35,75 @@ export async function getLessonById(id: string): Promise<Lesson> {
   return lesson;
 }
 
-export async function getLessonProgressData(): Promise<LessonProgress[]> {
-  await simulateNetworkDelay();
-  const lessonProgressDataResponse = getLessonsProgressData();
-  if (!lessonProgressDataResponse) {
-    throw new Error('Progress not found');
-  }
-  return lessonProgressDataResponse;
+// --- Progresso das lições (Supabase: tabela `lesson_progress`) ---
+
+/** Mesmo id do seed / dummies — sandbox sem auth. */
+const DEMO_USER_ID = 'user-1';
+
+const LESSON_PROGRESS_COLUMNS = 'lesson_id, completed_activities, total_activities';
+
+/** Formato que o Postgres devolve (snake_case). */
+type LessonProgressRow = {
+  lesson_id: string;
+  completed_activities: number;
+  total_activities: number;
+};
+
+function mapRowToLessonProgress(row: LessonProgressRow): LessonProgress {
+  return {
+    lessonId: row.lesson_id,
+    completedActivities: row.completed_activities,
+    totalActivities: row.total_activities,
+    percent: Math.round((row.completed_activities / row.total_activities) * 100),
+  };
 }
 
 export async function getLessonProgress(lessonId: string): Promise<LessonProgress> {
-  await simulateNetworkDelay();
-  const lessonsProgress = getLessonsProgressData();
-  const lesson = lessonsProgress.find((l) => l.lessonId === lessonId);
-  if (!lesson) {
+  const { data, error } = await supabase
+    .from('lesson_progress')
+    .select(LESSON_PROGRESS_COLUMNS)
+    .eq('user_id', DEMO_USER_ID)
+    .eq('lesson_id', lessonId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to load lesson progress: ${error.message}`);
+  }
+
+  if (!data) {
     throw new Error(`Lesson progress not found: ${lessonId}`);
   }
 
-  return {
-    ...lesson,
-    percent: Math.round((lesson.completedActivities / lesson.totalActivities) * 100),
-  };
+  return mapRowToLessonProgress(data);
 }
 
 /** Advances one activity; throws when the lesson is already complete. */
 export async function advanceLessonProgress(lessonId: string): Promise<LessonProgress> {
-  await simulateNetworkDelay();
-  const lessonsProgress = getLessonsProgressData();
-  const lesson = lessonsProgress.find((progress) => progress.lessonId === lessonId);
-  if (!lesson) {
-    throw new Error(`Lesson progress not found: ${lessonId}`);
-  }
-  if (lesson.completedActivities >= lesson.totalActivities) {
+  const current = await getLessonProgress(lessonId);
+
+  if (current.completedActivities >= current.totalActivities) {
     throw new Error('Lesson progress is already complete');
   }
 
-  const updatedLesson: LessonProgress = {
-    ...lesson,
-    completedActivities: Math.min(lesson.completedActivities + 1, lesson.totalActivities),
-    percent: Math.round(
-      ((lesson.completedActivities + 1) / lesson.totalActivities) * 100,
-    ),
-  };
+  // O filtro em `completed_activities` evita somar duas vezes quando dois cliques
+  // (ou dois fellows no banco compartilhado) avançam a mesma lição ao mesmo tempo.
+  const { data, error } = await supabase
+    .from('lesson_progress')
+    .update({ completed_activities: current.completedActivities + 1 })
+    .eq('user_id', DEMO_USER_ID)
+    .eq('lesson_id', lessonId)
+    .eq('completed_activities', current.completedActivities)
+    .select(LESSON_PROGRESS_COLUMNS)
+    .maybeSingle();
 
-  setLessonsProgressData(
-    lessonsProgress.map((progress) =>
-      progress.lessonId === lessonId ? updatedLesson : progress,
-    ),
-  );
+  if (error) {
+    throw new Error(`Failed to advance lesson progress: ${error.message}`);
+  }
 
-  return { ...updatedLesson };
+  if (!data) {
+    // 0 linhas: o progresso mudou entre a leitura e o update, ou o RLS bloqueou a escrita.
+    throw new Error(`Lesson progress was not updated: ${lessonId}`);
+  }
+
+  return mapRowToLessonProgress(data);
 }
